@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCA Curriculum Resource Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1b24;--panel:#13242f;--panel-2:#0c161d;--ink:#e9eef1;--ink-soft:#9fb3bf;
+    --line:#22313c;--line-soft:#1a2730;
+    --ela:#e0823c;--science:#3fa68a;--math:#5b8ad6;--social:#c2607f;
+    --focus:#79c0ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  a{color:inherit;text-decoration:none}
+  header{padding:18px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;
+    flex-wrap:wrap;background:linear-gradient(180deg,#13242f,#0f1b24);}
+  .brand{display:flex;flex-direction:column;gap:2px;min-width:200px}
+  .brand h1{font-family:"Fraunces",serif;font-weight:600;font-size:21px;letter-spacing:.2px;margin:0;}
+  .brand span{font-size:12px;color:var(--ink-soft);letter-spacing:.4px;text-transform:uppercase}
+  .search{position:relative;flex:1;min-width:240px;max-width:520px}
+  .search input{width:100%;padding:12px 14px 12px 40px;border-radius:11px;background:var(--panel-2);
+    border:1px solid var(--line);color:var(--ink);font-size:14px;font-family:inherit;outline:none;}
+  .search input:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(121,192,255,.18)}
+  .search input:disabled{opacity:.5}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}
+  .stat{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+  .stat b{color:var(--ink);font-weight:600}
+  .layout{display:flex;flex:1;min-height:0}
+  nav{width:288px;flex-shrink:0;border-right:1px solid var(--line);overflow-y:auto;
+    padding:14px 12px 40px;background:var(--panel-2);}
+  .dept-group{margin-bottom:18px}
+  .dept-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:1px;
+    text-transform:uppercase;color:var(--ink-soft);padding:6px 10px;}
+  .dept-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+  .course-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    padding:9px 11px 9px 27px;border:none;background:transparent;color:var(--ink);font-family:inherit;
+    font-size:13.5px;text-align:left;cursor:pointer;border-radius:9px;position:relative;transition:background .12s;}
+  .course-btn:hover{background:var(--line-soft)}
+  .course-btn.active{background:var(--panel);font-weight:600}
+  .course-btn::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:4px;height:0;border-radius:2px;transition:height .15s;}
+  .course-btn.active::before{height:62%}
+  .count-pill{font-size:11px;color:var(--ink-soft);background:var(--panel-2);border:1px solid var(--line);
+    border-radius:20px;padding:1px 8px;font-weight:500;}
+  .course-btn.active .count-pill{background:transparent}
+  main{flex:1;overflow-y:auto;padding:30px 38px 70px}
+  .course-head{display:flex;align-items:baseline;gap:14px;margin-bottom:4px;flex-wrap:wrap}
+  .course-head h2{font-family:"Fraunces",serif;font-weight:600;font-size:30px;margin:0;letter-spacing:.2px}
+  .dept-tag{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:3px 10px;
+    border-radius:20px;color:#0f1b24;}
+  .course-sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 26px}
+  .section{margin-bottom:30px}
+  .section-title{display:flex;align-items:center;gap:10px;margin:0 0 13px;font-size:13px;font-weight:600;
+    letter-spacing:.8px;text-transform:uppercase;color:var(--ink);}
+  .section-title .bar{height:1px;flex:1;background:var(--line)}
+  .section-title .n{font-size:11px;color:var(--ink-soft);font-weight:500;letter-spacing:.3px}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:9px}
+  .res{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:11px;background:var(--panel);
+    border:1px solid var(--line-soft);transition:border-color .12s,transform .12s,background .12s;}
+  .res:hover{border-color:var(--accent);transform:translateY(-1px);background:#162934}
+  .res:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .res .ico{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:#0f1b24;}
+  .res .label{font-size:13.5px;line-height:1.3;flex:1}
+  .res .ext{color:var(--ink-soft);flex-shrink:0;opacity:0;transition:opacity .12s}
+  .res:hover .ext{opacity:1}
+  .host{font-size:11px;color:var(--ink-soft);margin-top:1px}
+  .search-meta{font-size:13px;color:var(--ink-soft);margin:0 0 20px}
+  .search-meta b{color:var(--ink)}
+  .sr-course{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+  .empty{color:var(--ink-soft);font-size:14px;padding:40px 0}
+  mark{background:rgba(121,192,255,.28);color:inherit;border-radius:2px;padding:0 1px}
+  /* loading + error states */
+  .state{display:grid;place-items:center;height:60vh;text-align:center;color:var(--ink-soft);gap:14px}
+  .spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--focus);
+    animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .state h3{color:var(--ink);font-family:"Fraunces",serif;font-weight:600;margin:0;font-size:20px}
+  .state code{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px}
+  .state button{margin-top:6px;background:var(--focus);color:#0f1b24;border:none;border-radius:9px;
+    padding:9px 18px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#21323d;border-radius:6px;border:2px solid var(--panel-2)}
+  ::-webkit-scrollbar-track{background:transparent}
+  @media (max-width:760px){
+    .layout{flex-direction:column}
+    nav{width:100%;max-height:200px;border-right:none;border-bottom:1px solid var(--line)}
+    main{padding:22px 18px 60px}
+    .course-head h2{font-size:24px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Curriculum Resource Hub</h1>
+    <span>McIntosh County Academy</span>
+  </div>
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="q" type="search" placeholder="Loading resources..." autocomplete="off" aria-label="Search resources" disabled>
+  </div>
+  <div class="stat"><b id="totalCount">0</b> resources &middot; <b id="courseCount">0</b> courses</div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Course navigator"></nav>
+  <main id="main"><div class="state"><div class="spinner"></div><div>Loading curriculum data...</div></div></main>
+</div>
+
+<script>
+/* ============================================================
+   1. PASTE YOUR WEB APP URL BELOW (ends in /exec)
+   ============================================================ */
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxLP5jV7QNbxaOvdMzFHV3lcZavHmjIv9oNOx8lKRhbPHIl-gsnh6k7ZxyR0h9FMZvIjQ/exec";
+
+/* ---- department styling ---- */
+const DEPT_META = {
+  "ELA":{c:"var(--ela)"},"Science":{c:"var(--science)"},
+  "Math":{c:"var(--math)"},"Social Studies":{c:"var(--social)"},
+};
+const FALLBACK_COLORS = ["#b58adb","#d99a3c","#5fb0a8","#cc6f6f","#7e8d97"];
+let fbIndex = 0;
+function deptColor(dept){
+  if(DEPT_META[dept]) return DEPT_META[dept].c;
+  DEPT_META[dept] = {c: FALLBACK_COLORS[fbIndex++ % FALLBACK_COLORS.length]};
+  return DEPT_META[dept].c;
+}
+const DEPT_ORDER = ["ELA","Science","Math","Social Studies"];
+
+/* ---- JSONP loader (no CORS, no OAuth screen for teachers) ---- */
+function loadData(){
+  return new Promise((resolve,reject)=>{
+    if(WEBAPP_URL.indexOf("PASTE_YOUR")===0){ reject(new Error("NO_URL")); return; }
+    const cb = "__curr_cb_" + Date.now();
+    const s = document.createElement("script");
+    const timer = setTimeout(()=>{ cleanup(); reject(new Error("TIMEOUT")); }, 12000);
+    function cleanup(){ clearTimeout(timer); delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = (payload)=>{ cleanup(); resolve(payload); };
+    s.onerror = ()=>{ cleanup(); reject(new Error("LOAD_FAILED")); };
+    s.src = WEBAPP_URL + (WEBAPP_URL.indexOf("?")>=0?"&":"?") + "callback=" + cb + "&t=" + Date.now();
+    document.body.appendChild(s);
+  });
+}
+
+/* ---- helpers ---- */
+function host(url){
+  try{ const h=new URL(url).hostname.replace(/^www\./,'');
+    if(h.includes("drive.google")) return "Google Drive";
+    if(h.includes("docs.google")) return "Google Docs";
+    if(h.includes("gadoe")) return "GaDOE";
+    return h;
+  }catch(e){ return ""; }
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function hi(text,q){
+  if(!q) return esc(text);
+  const i=text.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return esc(text);
+  return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
+}
+
+let DATA = [];
+const main=document.getElementById("main");
+const q=document.getElementById("q");
+let current=null;
+
+/* ---- render: nav + stats ---- */
+function buildChrome(){
+  document.getElementById("totalCount").textContent =
+    DATA.reduce((a,c)=>a+c.sections.reduce((b,s)=>b+s.links.length,0),0);
+  document.getElementById("courseCount").textContent = DATA.length;
+
+  const nav=document.getElementById("nav");
+  nav.innerHTML="";
+  const depts = DEPT_ORDER.concat(
+    [...new Set(DATA.map(c=>c.dept))].filter(d=>!DEPT_ORDER.includes(d))
+  );
+  depts.forEach(dept=>{
+    const courses=DATA.filter(c=>c.dept===dept);
+    if(!courses.length) return;
+    const clr=deptColor(dept);
+    const g=document.createElement("div");g.className="dept-group";
+    g.innerHTML=`<div class="dept-label"><span class="dept-dot" style="background:${clr}"></span>${esc(dept)}</div>`;
+    courses.forEach(c=>{
+      const n=c.sections.reduce((a,s)=>a+s.links.length,0);
+      const b=document.createElement("button");
+      b.className="course-btn";b.dataset.course=c.course;
+      b.innerHTML=`<span>${esc(c.course)}</span><span class="count-pill">${n}</span>`;
+      b.addEventListener("click",()=>selectCourse(c.course));
+      g.appendChild(b);
+    });
+    nav.appendChild(g);
+  });
+  // active-bar colors per course
+  const style=document.createElement("style");
+  style.textContent = DATA.map(c=>
+    `.course-btn[data-course="${cssEsc(c.course)}"].active::before{background:${deptColor(c.dept)}}`
+  ).join("");
+  document.head.appendChild(style);
+}
+function cssEsc(s){return String(s).replace(/["\\]/g,"\\$&");}
+
+function card(l,clr,courseLabel){
+  const isObj=(typeof l.label==="object");
+  const plain=isObj?l.label.plain:l.label;
+  const display=isObj?l.label.h:esc(l.label);
+  const initial=esc((String(plain).trim().charAt(0)||"?").toUpperCase());
+  return `<a class="res" href="${esc(l.url)}" target="_blank" rel="noopener" style="--accent:${clr}">
+    <span class="ico" style="background:${clr}">${initial}</span>
+    <span class="label">${display}${courseLabel?`<div class="sr-course">${courseLabel}</div>`:""}<div class="host">${host(l.url)}</div></span>
+    <span class="ext"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+  </a>`;
+}
+
+function selectCourse(name){
+  current=name;
+  q.value="";
+  document.querySelectorAll(".course-btn").forEach(b=>b.classList.toggle("active",b.dataset.course===name));
+  const c=DATA.find(x=>x.course===name);
+  if(!c) return;
+  const clr=deptColor(c.dept);
+  const total=c.sections.reduce((a,s)=>a+s.links.length,0);
+  let h=`<div class="course-head"><h2>${esc(c.course)}</h2>
+    <span class="dept-tag" style="background:${clr}">${esc(c.dept)}</span></div>
+    <p class="course-sub">${total} resources across ${c.sections.length} categor${c.sections.length===1?"y":"ies"}</p>`;
+  c.sections.forEach(s=>{
+    h+=`<div class="section"><div class="section-title">${esc(s.name)}<span class="bar"></span><span class="n">${s.links.length}</span></div><div class="res-grid">`;
+    s.links.forEach(l=>{ h+=card(l,clr); });
+    h+=`</div></div>`;
+  });
+  main.innerHTML=h;main.scrollTop=0;
+}
+
+q.addEventListener("input",()=>{
+  const term=q.value.trim();
+  if(!term){ if(current) selectCourse(current); else if(DATA[0]) selectCourse(DATA[0].course); return; }
+  document.querySelectorAll(".course-btn").forEach(b=>b.classList.remove("active"));
+  const t=term.toLowerCase();
+  const hits=[];
+  DATA.forEach(c=>c.sections.forEach(s=>s.links.forEach(l=>{
+    if(l.label.toLowerCase().includes(t)||c.course.toLowerCase().includes(t)||s.name.toLowerCase().includes(t))
+      hits.push({l,c,s});
+  })));
+  let h=`<div class="course-head"><h2>Search</h2></div>
+    <p class="search-meta"><b>${hits.length}</b> result${hits.length===1?"":"s"} for &ldquo;${esc(term)}&rdquo;</p>`;
+  if(!hits.length){ h+=`<div class="empty">No resources match that. Try a course name, category, or part of a resource title.</div>`; }
+  else{
+    h+=`<div class="res-grid">`;
+    hits.slice(0,400).forEach(({l,c,s})=>{
+      h+=card({label:{h:hi(l.label,term),plain:l.label},url:l.url}, deptColor(c.dept),
+              `${esc(c.course)} &middot; ${esc(s.name)}`);
+    });
+    h+=`</div>`;
+  }
+  main.innerHTML=h;main.scrollTop=0;
+});
+
+document.addEventListener("keydown",e=>{
+  if(q.disabled) return;
+  if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus();}
+  if(e.key==="Escape"&&document.activeElement===q){q.value="";q.blur();if(current)selectCourse(current);}
+});
+
+/* ---- error screen ---- */
+function showError(kind){
+  let msg, hint;
+  if(kind==="NO_URL"){ msg="Web app URL not set"; hint="Open this file and paste your Apps Script <code>/exec</code> URL into <code>WEBAPP_URL</code> near the top of the script."; }
+  else if(kind==="TIMEOUT"){ msg="The data source did not respond"; hint="Check that the web app is deployed with access set to <b>Anyone</b>, and that the URL ends in <code>/exec</code>."; }
+  else if(kind==="EMPTY"){ msg="No resources found"; hint="The Sheet tab <code>Resources</code> has headers but no rows, or the column names do not match."; }
+  else{ msg="Could not load resources"; hint="Confirm the web app is deployed and reachable, then reload."; }
+  main.innerHTML=`<div class="state"><h3>${msg}</h3><div style="max-width:440px;line-height:1.6">${hint}</div>
+    <button onclick="init()">Try again</button></div>`;
+}
+
+/* ---- boot ---- */
+function init(){
+  main.innerHTML=`<div class="state"><div class="spinner"></div><div>Loading curriculum data...</div></div>`;
+  loadData().then(payload=>{
+    if(payload && payload.error) throw new Error(payload.error);
+    DATA = (payload && payload.courses) ? payload.courses : [];
+    if(!DATA.length){ showError("EMPTY"); return; }
+    buildChrome();
+    q.disabled=false; q.placeholder="Search all resources, courses, or categories...";
+    selectCourse(DATA[0].course);
+  }).catch(err=>{ showError(err.message); });
+}
+init();
+</script>
+</body>
+</html>
